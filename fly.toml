@@ -1,0 +1,31 @@
+# Fly.io config for the 9router fork deploy (app: 9router-rmdhn).
+# Mirrors the configuration of the previous image-based release (rel_76njzdk963x62ko3):
+# shared-cpu-1x/1GB, volume "9router" mounted at /app/data, TCP 20128 behind 80/443.
+
+app = "9router-rmdhn"
+primary_region = "sin"
+
+[build]
+dockerfile = "Dockerfile"
+
+[env]
+AUTH_COOKIE_SECURE = "true"
+DATA_DIR = "/app/data"
+NODE_ENV = "production"
+
+[[mounts]]
+source = "9router"
+destination = "/app/data"
+
+[http_service]
+internal_port = 20128
+force_https = true
+auto_stop_machines = "stop"
+auto_start_machines = true
+min_machines_running = 0
+processes = ["app"]
+
+[[vm]]
+cpu_kind = "shared"
+cpus = 1
+memory = "1024mb"
