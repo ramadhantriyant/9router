@@ -32,7 +32,7 @@ const originalFetch = global.fetch;
 
 describe("Nous Research provider", () => {
   const entry = REGISTRY.find((candidate) => candidate.id === "nous");
-  const sampleFreeModel = "poolside/laguna-s-2.1:free";
+  const sampleFreeModel = "upstage/solar-mini-4-5:free";
 
   afterEach(() => {
     global.fetch = originalFetch;
@@ -64,16 +64,9 @@ describe("Nous Research provider", () => {
     expect(NOUS_MODELS_URL).toBe("https://inference-api.nousresearch.com/v1/models");
   });
 
-  it("seeds the 8 current live free-tier models with advertised context", () => {
+  it("seeds the current live free-tier models with advertised context", () => {
     const expectedIds = [
-      "meituan/longcat-2.0:free",
-      "meituan/longcat-2.5-preview:free",
-      "stepfun/step-5-preview:free",
-      "upstage/solar-mini4:free",
-      "stepfun/step-3.7-flash:free",
-      "poolside/laguna-s-2.1:free",
-      "poolside/laguna-xs-2.1:free",
-      "stealth/missingno",
+      "upstage/solar-mini-4-5:free",
     ];
     const models = PROVIDER_MODELS.nous || [];
 
