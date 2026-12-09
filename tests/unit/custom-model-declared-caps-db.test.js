@@ -32,6 +32,11 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
+  // Close the adapter before rmSync: node:sqlite keeps the DB file open,
+  // and Windows refuses to unlink open files (EPERM). Same pattern as
+  // key-access-migration.test.js.
+  try { global._dbAdapter?.instance?.close?.(); } catch {}
+  delete global._dbAdapter;
   if (tempDir) fs.rmSync(tempDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.DATA_DIR;
   else process.env.DATA_DIR = originalDataDir;
