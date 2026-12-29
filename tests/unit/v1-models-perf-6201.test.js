@@ -44,6 +44,17 @@ const { buildModelsList, resetOpencodeModelsCache } = await import(
 );
 
 afterAll(() => {
+  // buildModelsList → readProviderCatalogs opens the real SQLite adapter
+  // (connectionsRepo is not mocked). driver.js keeps it on globalThis._dbAdapter;
+  // close it and reset the slot before rmSync — required on Windows where
+  // node:sqlite holds the DB file open and rmSync would throw EPERM.
+  // Same pattern as upstream's compatible-provider-connections.test.js.
+  const state = globalThis._dbAdapter;
+  if (state?.initPromise) {
+    try { state.initPromise.then((a) => a?.close?.()); } catch {}
+  }
+  try { state?.instance?.close?.(); } catch {}
+  globalThis._dbAdapter = { instance: null, initPromise: null, logged: false };
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
